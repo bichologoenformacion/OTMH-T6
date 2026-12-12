@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Estudio · Planificación sectorial y biodiversidad</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f6f3e8;--card:#fffdf6;--ink:#1d2a22;--mut:#5c6b60;--g:#1f5130;--g2:#2f7a48;--line:#d9d4c0;--ok:#2e7d32;--okb:#e2f3e3;--ko:#b3261e;--kob:#fbe4e2;--ac:#c9a227}
+[data-t=dark]{--bg:#161d19;--card:#1f2923;--ink:#e8efe9;--mut:#9fb0a4;--g:#5fb17c;--g2:#7cc796;--line:#33433a;--okb:#1e3a25;--kob:#42211f;--ok:#7fd48a;--ko:#ff8a80}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden}
+header{background:var(--g);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+[data-t=dark] header{background:#12261a}
+header h1{font-size:1.05rem;margin:0;flex:1;min-width:150px}
+main{max-width:860px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:1.1rem;margin:0 0 10px;color:var(--g)}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{background:var(--g);color:#fff;border:0;border-radius:12px;padding:12px 16px;cursor:pointer;min-height:48px}
+.btn.sec{background:transparent;color:var(--g);border:2px solid var(--g)}
+.btn.sm{padding:6px 10px;min-height:36px;font-size:.9rem}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+header .btn{background:rgba(255,255,255,.18)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.bar{height:12px;background:var(--line);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--g2));transition:width .4s}
+.meta{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mut);margin:4px 0 8px;gap:8px;flex-wrap:wrap}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px;margin:8px 0;cursor:pointer;min-height:52px}
+.opt:hover:not(:disabled){border-color:var(--g2)}
+.opt.ok{border-color:var(--ok);background:var(--okb)}.opt.ko{border-color:var(--ko);background:var(--kob)}
+.vf{display:flex;gap:12px}.vf .opt{text-align:center;font-size:1.2rem;font-weight:600;padding:22px}
+.q{font-size:1.1rem;font-weight:600;margin:6px 0 12px}
+.tag{display:inline-block;background:var(--g);color:#fff;border-radius:20px;padding:2px 10px;font-size:.75rem;margin-right:6px}
+.fb{padding:12px;border-radius:12px;margin-top:12px}.fb.ok{background:var(--okb);border-left:5px solid var(--ok)}.fb.ko{background:var(--kob);border-left:5px solid var(--ko)}
+.gap{border:2px solid var(--line);border-radius:8px;padding:6px 8px;width:min(260px,100%);background:var(--card);margin:2px}
+.gap.ok{border-color:var(--ok)}.gap.ko{border-color:var(--ko)}
+textarea{width:100%;min-height:90px;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--card)}
+.small{font-size:.88rem;color:var(--mut)}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:3px 10px;margin:2px;font-size:.85rem}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ac);color:#201a00;padding:12px 18px;border-radius:14px;font-weight:600;z-index:20;max-width:90vw;text-align:center;box-shadow:0 4px 18px #0005}
+.modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:15;padding:12px}
+.modal>div{background:var(--card);border-radius:16px;padding:18px;max-width:640px;width:100%;max-height:90vh;overflow:auto}
+label{font-size:.85rem;color:var(--mut);display:block;margin:6px 0 3px}
+select,input.t{width:100%;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+@media(max-width:520px){main{padding:10px}.vf{flex-direction:column}}
+</style>
+</head>
+<body>
+<header><h1>🌿 Planificación sectorial y biodiversidad</h1>
+<button class="btn sm" id="bHome">Inicio</button><button class="btn sm" id="bStats">Estadísticas</button><button class="btn sm" id="bSync">Sincronizar</button><button class="btn sm" id="bBank">Banco</button><button class="btn sm" id="bTheme" title="Modo oscuro">🌓</button></header>
+<main id="app"></main>
+<script src="preguntas.js"></script>
+<script>
+/* ============ CONFIGURACIÓN FIREBASE (OPCIONAL) ============
+   Rellena estos campos con los de tu proyecto Firebase (Configuración del proyecto > Tus apps > Web).
+   Si apiKey está vacío, la sincronización en la nube queda desactivada y solo se usa localStorage. */
+const FIREBASE_CONFIG = { apiKey:"", authDomain:"", projectId:"", appId:"" };
+/* ========================================================== */
+
+const NIV=['','Básicas','Específicas','Máxima dificultad'];
+const BLO=['','Bloque 1','Bloque 2','Bloque 3','Bloque 4'];
+const RANGOS=[[0,'Explorador'],[25,'Gestor de campo'],[50,'Técnico PORN'],[75,'Director de Parque'],[100,'Experto UICN']];
+const LS='porn_progreso_v1',LB='porn_banco_extra_v1',LT='porn_tema',LI='porn_studyid';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/(\d)[.,](\d)/g,'$1$2').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let BANCO=[],S={st:{},best:0,badges:[],ts:0},cfg={tipo:'todo',val:0};
+let studyId=localStorage.getItem(LI)||'';
+function loadBank(){let ex=[];try{ex=JSON.parse(localStorage.getItem(LB)||'[]')}catch(e){}BANCO=PREGUNTAS.concat(ex)}
+function load(){try{const x=JSON.parse(localStorage.getItem(LS));if(x)S=Object.assign(S,x)}catch(e){}}
+let saveT;function save(){S.ts=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(fbPush,800)}
+const get=id=>S.st[id]||{w:5,r:0,f:0,a:0,t:0};
+const dom=id=>get(id).r>=2;
+
+/* ---------- sesión ---------- */
+let M=null,cur=null,racha=0,tanda=[],cnt=0,last=null;
+function pool(){
+  let p=BANCO;
+  if(cfg.tipo=='nivel')p=p.filter(q=>q.nivel==cfg.val);
+  if(cfg.tipo=='bloque')p=p.filter(q=>q.bloque==cfg.val);
+  if(cfg.tipo=='falladas')p=p.filter(q=>!dom(q.id)&&(get(q.id).f>0||!get(q.id).t));
+  return p.length?p:BANCO;
+}
+function pick(){
+  let p=pool();if(p.length>1)p=p.filter(q=>q.id!=last);
+  const ws=p.map(q=>get(q.id).w),tot=ws.reduce((a,b)=>a+b,0);let r=Math.random()*tot;
+  for(let i=0;i<p.length;i++){r-=ws[i];if(r<=0)return p[i]}return p[p.length-1];
+}
+function start(mode,queue){M={type:mode,queue:queue||[],n:0,ok:0};cnt=0;tanda=[];racha=0;next(true)}
+function rec(q,ok){
+  const s=Object.assign({w:5,r:0,f:0,a:0,t:0},S.st[q.id]);s.t++;
+  if(ok){s.a++;s.r++;s.w=s.r>=2?0.2:(s.w>5?5:s.w>3?3:s.w>1?1:0.2);racha++;if(racha>S.best)S.best=racha;
+    if(racha%10==0)toast('🔥 ¡'+racha+' aciertos seguidos!');
+    if(s.f>=2&&s.r==3&&!S.badges.includes(q.id)){S.badges.push(q.id);toast('🏅 Pregunta maldita rescatada')}
+  }else{s.r=0;s.f++;s.w=10;racha=0}
+  S.st[q.id]=s;save();
+}
+function commit(){
+  if(!cur||cur.res===null||cur.done)return;cur.done=true;rec(cur.q,cur.res);M.n++;if(cur.res)M.ok++;
+  if(M.type=='normal'){cnt++;if(!cur.res&&!tanda.includes(cur.q.id))tanda.push(cur.q.id)}
+  if(M.type=='limpieza'){if(cur.res)M.queue=M.queue.filter(i=>i!=cur.q.id)}
+}
+function next(first){
+  if(!first)commit();
+  if(M.type=='normal'&&cnt>0&&cnt%15==0&&!first){
+    cnt++;if(tanda.length){M={type:'limpieza',queue:tanda.slice(),n:0,ok:0};tanda=[];toast('🧹 Limpieza de fallos: repite las falladas hasta acertarlas')}
+    else{tanda=[];toast('✨ Tanda de 15 sin fallos: ¡sigue así!')}
+  }
+  if(M.type=='limpieza'&&!M.queue.length){toast('✅ Fallos de la tanda limpiados');M={type:'normal',queue:[],n:0,ok:0}}
+  let q;
+  if(M.type=='normal')q=pick();
+  else if(M.type=='limpieza'){const c=M.queue.filter(i=>i!=last);q=BANCO.find(x=>x.id==(c.length?c[0]:M.queue[0]));M.queue.push(M.queue.shift())}
+  else{if(M.n>=M.total){return fin()}q=M.list[M.n]}
+  last=q.id;cur={q,res:null,done:false,opts:q.tipo=='test'?shuffle(q.opciones.map((t,i)=>({t,i}))):null};render();
+}
+function fin(){
+  const a=M;M=null;cur=null;
+  $('#app').innerHTML=`<div class="card"><h2>🏁 Reto completado</h2><p>Aciertos: <b>${a.ok}/${a.total}</b></p><button class="btn" onclick="home()">Volver al inicio</button></div>`;
+}
+function endSession(){commit();M=null;cur=null;home()}
+
+/* ---------- maestría ---------- */
+function mastery(f){const p=BANCO.filter(f||(()=>true));const d=p.filter(q=>dom(q.id)).length;return{d,n:p.length,pc:p.length?d/p.length*100:0}}
+function rango(pc){let r=RANGOS[0];for(const x of RANGOS)if(pc>=x[0])r=x;return r[1]}
+function reto(b){
+  const l=BANCO.filter(q=>q.bloque==b).sort((x,y)=>get(y.id).f-get(x.id).f||get(y.id).w-get(x.id).w).slice(0,5);
+  M={type:'reto',queue:[],n:0,ok:0,list:l,total:l.length};racha=0;next(true);
+}
+
+/* ---------- vistas ---------- */
+function home(){
+  commit();M=null;cur=null;const g=mastery();
+  const bl=[1,2,3,4].map(b=>{const m=mastery(q=>q.bloque==b),ok=m.pc>=80;return `<div style="margin-bottom:10px"><div class="meta"><span><b>${BLO[b]}</b> · ${m.d}/${m.n} dominadas</span><span>${m.pc.toFixed(0)} %</span></div><div class="bar"><i style="width:${m.pc}%"></i></div><button class="btn sec sm" style="margin-top:6px" ${ok?'':'disabled'} onclick="reto(${b})">${ok?'🏆 Reto de bloque (5 más difíciles)':'🔒 Reto: se abre al 80 %'}</button></div>`}).join('');
+  $('#app').innerHTML=`
+  <div class="card"><h2>${rango(g.pc)}</h2><div class="meta"><span>Maestría global: ${g.d}/${g.n} dominadas (${g.pc.toFixed(0)} %)</span><span>Mejor racha: ${S.best} · 🏅 ${S.badges.length}</span></div><div class="bar"><i style="width:${g.pc}%"></i></div>
+  <div class="small" style="margin-top:6px">${RANGOS.map(r=>`<span class="chip" ${g.pc>=r[0]?'style="background:var(--g);color:#fff"':''}>${r[1]} ${r[0]}%</span>`).join('')}</div></div>
+  <div class="card"><h2>Empezar a estudiar</h2>
+  <div class="row"><div><label>Modo</label><select id="sT"><option value="todo">Modo inteligente (todo)</option><option value="nivel">Por nivel de dificultad</option><option value="bloque">Por bloque temático</option><option value="falladas">Solo falladas o pendientes</option></select></div>
+  <div id="sVw"><label>Opción</label><select id="sV"></select></div></div>
+  <p><button class="btn" id="go" style="width:100%">▶ Empezar</button></p>
+  <div class="small">${BANCO.length} preguntas cargadas · Atajos: 1-4, V/F, Espacio, Enter</div></div>
+  <div class="card"><h2>Dominio por bloque</h2>${bl}</div>`;
+  const sT=$('#sT'),sV=$('#sV');sT.value=cfg.tipo;
+  const fill=()=>{const t=sT.value;$('#sVw').style.display=(t=='nivel'||t=='bloque')?'':'none';
+    sV.innerHTML=t=='nivel'?[1,2,3].map(i=>`<option value="${i}">${NIV[i]}</option>`).join(''):[1,2,3,4].map(i=>`<option value="${i}">${BLO[i]}</option>`).join('');if(cfg.tipo==t)sV.value=cfg.val};
+  sT.onchange=()=>{cfg.tipo=sT.value;cfg.val=1;fill()};fill();sV.onchange=()=>cfg.val=+sV.value;
+  $('#go').onclick=()=>{cfg.tipo=sT.value;cfg.val=+sV.value||1;start('normal')};
+}
+function render(){
+  const q=cur.q,m=mastery(),title={normal:'',limpieza:'🧹 Limpieza · quedan '+(M.queue.length),reto:'🏆 Reto '+(M.n+1)+'/'+M.total}[M.type];
+  let h=`<div class="card"><div class="meta"><span>${title||'Racha: <b>'+racha+'</b> 🔥 · mejor '+S.best}</span><span>${esc(rango(m.pc))} · ${m.pc.toFixed(0)} %</span></div><div class="bar"><i style="width:${m.pc}%"></i></div></div><div class="card" id="qc">
+  <span class="tag">${NIV[q.nivel]}</span><span class="tag" style="background:var(--g2)">${BLO[q.bloque]}</span><span class="small">#${q.id}${get(q.id).f?' · falladas: '+get(q.id).f:''}</span>`;
+  if(q.tipo=='test')h+=`<p class="q">${esc(q.enunciado)}</p>`+cur.opts.map((o,k)=>`<button class="opt" data-k="${k}"><b>${k+1}.</b> ${esc(o.t)}</button>`).join('');
+  else if(q.tipo=='vf')h+=`<p class="q">${esc(q.enunciado)}</p><div class="vf"><button class="opt" data-v="1">✔ Verdadero <small>(V)</small></button><button class="opt" data-v="0">✘ Falso <small>(F)</small></button></div>`;
+  else if(q.tipo=='hueco')h+=`<p class="q">${esc(q.enunciado).replace(/\[\[(\d+)\]\]/g,'<input class="gap" data-g="$1" autocomplete="off" placeholder="hueco $1">')}</p><button class="btn" id="chk">Comprobar (Enter)</button>`;
+  else h+=`<p class="q">${esc(q.enunciado)}</p><textarea id="draft" placeholder="Borrador mental (opcional)…"></textarea><p><button class="btn" id="rev">Ver respuesta oficial (Espacio)</button></p>`;
+  h+=`<div id="fb"></div></div><div class="row"><button class="btn sec" id="nx" disabled>Siguiente (Enter) ▶</button><button class="btn sec" id="end">Terminar sesión</button></div>`;
+  $('#app').innerHTML=h;scrollTo(0,0);
+  $('#nx').onclick=()=>next();$('#end').onclick=endSession;
+  document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>ansTest(+b.dataset.k));
+  document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>ansVF(b.dataset.v=='1'));
+  if($('#chk'))$('#chk').onclick=chkGap;if($('#rev'))$('#rev').onclick=revCard;
+  const g=document.querySelector('.gap');if(g&&matchMedia('(hover:hover)').matches)g.focus();
+}
+function fb(ok,html,extra){
+  $('#fb').innerHTML=`<div class="fb ${ok?'ok':'ko'}"><b>${ok?'✅ ¡Correcto!':'❌ Incorrecto'}</b>${html?'<div>'+html+'</div>':''}${extra||''}</div>`;
+  $('#nx').disabled=false;
+}
+function ansTest(k){
+  if(cur.res!==null)return;const q=cur.q,o=cur.opts[k];cur.res=o.i==q.correcta;
+  document.querySelectorAll('[data-k]').forEach((b,i)=>{b.disabled=true;if(cur.opts[i].i==q.correcta)b.classList.add('ok');else if(i==k)b.classList.add('ko')});
+  fb(cur.res,q.explicacion?esc(q.explicacion):'')
+}
+function ansVF(v){
+  if(cur.res!==null)return;const q=cur.q;cur.res=v===q.correcta;
+  document.querySelectorAll('[data-v]').forEach(b=>{b.disabled=true;if((b.dataset.v=='1')===q.correcta)b.classList.add('ok');else if((b.dataset.v=='1')===v)b.classList.add('ko')});
+  fb(cur.res,'La respuesta es <b>'+(q.correcta?'Verdadero':'Falso')+'</b>.'+(q.explicacion?' '+esc(q.explicacion):''))
+}
+function chkGap(){
+  if(cur.res!==null)return;const q=cur.q,ins=[...document.querySelectorAll('.gap')];let all=true;
+  const alts=q.aclaraciones.filter(a=>/^o\s/i.test(a)).map(a=>a.replace(/^o\s+/i,''));
+  ins.forEach((el,i)=>{const r=q.huecos[i]||'',u=norm(el.value);const ok=u&&(u==norm(r)||(q.huecos.length==1&&alts.some(a=>norm(a)==u)));el.classList.add(ok?'ok':'ko');el.disabled=true;if(!ok)all=false});
+  cur.res=all;
+  const acl=q.aclaraciones.length?`<div class="small">Aclaración: ${esc(q.aclaraciones.join(' · '))}</div>`:'';
+  fb(all,all?'':'Respuesta oficial: <b>'+esc(q.huecos.join(' / '))+'</b>',acl+(all?'':'<p><button class="btn sm" id="vl">Dar por válida igualmente</button></p>'));
+  if($('#vl'))$('#vl').onclick=()=>{cur.res=true;fb(true,'Dada por válida. Oficial: <b>'+esc(q.huecos.join(' / '))+'</b>',acl)};
+  $('#chk').disabled=true;
+}
+function revCard(){
+  if(cur.shown)return;cur.shown=true;$('#rev').disabled=true;
+  $('#fb').innerHTML=`<div class="fb" style="background:var(--okb);border-left:5px solid var(--g)"><b>Respuesta oficial</b><div>${esc(cur.q.resp)}</div><div class="row" style="margin-top:10px"><button class="btn" id="yes">✔ Acerté (1)</button><button class="btn sec" id="no">✘ Fallé / Incompleta (2)</button></div></div>`;
+  $('#yes').onclick=()=>selfEval(true);$('#no').onclick=()=>selfEval(false);
+}
+function selfEval(v){if(cur.res!==null||!cur.shown)return;cur.res=v;$('#yes').disabled=$('#no').disabled=true;(v?$('#yes'):$('#no')).style.outline='3px solid var(--ac)';$('#nx').disabled=false}
+
+document.addEventListener('keydown',e=>{
+  if(!cur||$('.modal'))return;const q=cur.q,k=e.key,inField=/INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  if(k=='Enter'){if(cur.res!==null){e.preventDefault();next()}else if(q.tipo=='hueco'){e.preventDefault();chkGap()}return}
+  if(inField)return;
+  if(q.tipo=='test'&&'1234'.includes(k)&&k)ansTest(+k-1);
+  else if(q.tipo=='vf'&&/^[vf]$/i.test(k))ansVF(/v/i.test(k));
+  else if(q.tipo=='tarjeta'){if(k==' '){e.preventDefault();revCard()}else if(cur.shown&&k=='1')selfEval(true);else if(cur.shown&&k=='2')selfEval(false)}
+});
+
+/* ---------- estadísticas ---------- */
+function stats(){
+  commit();const rowOf=(n,f)=>{const m=mastery(f),p=BANCO.filter(f),t=p.reduce((a,q)=>a+get(q.id).t,0),a=p.reduce((x,q)=>x+get(q.id).a,0);return `<tr><td>${n}</td><td>${m.d}/${m.n}</td><td>${m.pc.toFixed(0)} %</td><td>${t?(a/t*100).toFixed(0)+' %':'—'}</td></tr>`};
+  const top=BANCO.filter(q=>get(q.id).f>0).sort((a,b)=>get(b.id).f-get(a.id).f).slice(0,12);
+  $('#app').innerHTML=`<div class="card"><h2>Estadísticas</h2><table><tr><th></th><th>Dominadas</th><th>Dominio</th><th>Acierto</th></tr>
+  ${[1,2,3].map(i=>rowOf(NIV[i],q=>q.nivel==i)).join('')}${[1,2,3,4].map(i=>rowOf(BLO[i],q=>q.bloque==i)).join('')}${rowOf('<b>Total</b>',()=>true)}</table></div>
+  <div class="card"><h2>Preguntas que más fallo</h2>${top.length?'<table>'+top.map(q=>`<tr><td>#${q.id} ${esc(q.enunciado.slice(0,110))}…</td><td>✘ ${get(q.id).f}</td></tr>`).join('')+'</table>':'<p class="small">Aún no hay fallos registrados.</p>'}</div>
+  <div class="card"><h2>Insignias</h2><p>🏅 Preguntas malditas rescatadas: <b>${S.badges.length}</b> · Mejor racha: <b>${S.best}</b></p><button class="btn sec sm" id="rst">Reiniciar todo el progreso</button></div>`;
+  $('#rst').onclick=()=>{if(confirm('¿Borrar todo el progreso?')){S={st:{},best:0,badges:[],ts:0};save();stats()}};
+}
+
+/* ---------- modales ---------- */
+function modal(html){const m=document.createElement('div');m.className='modal';m.innerHTML='<div>'+html+'<p><button class="btn sec" id="mx">Cerrar</button></p></div>';document.body.appendChild(m);m.querySelector('#mx').onclick=()=>m.remove();m.onclick=e=>{if(e.target==m)m.remove()};return m}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+function copy(txt){navigator.clipboard?navigator.clipboard.writeText(txt).then(()=>toast('Copiado')).catch(()=>toast('Copia manualmente')):toast('Copia manualmente')}
+function syncModal(){
+  const m=modal(`<h2>Exportar / Importar progreso</h2><label>Tu código de progreso</label><textarea id="code" readonly></textarea>
+  <div class="row"><button class="btn" id="cp">Copiar código</button></div><label>Pegar código de otro dispositivo</label><textarea id="inp" placeholder="Pega aquí el código…"></textarea>
+  <div class="row"><button class="btn" id="im">Importar</button></div><hr>
+  <h2>☁ Nube (Firebase, opcional)</h2><p class="small">${FIREBASE_CONFIG.apiKey?'Firebase configurado.':'Rellena FIREBASE_CONFIG al inicio del script de index.html para activarlo.'}</p>
+  <label>ID de estudio (apodo; igual en móvil y PC)</label><input class="t" id="sid" value="${esc(studyId)}" placeholder="p. ej. maria-porn">
+  <div class="row" style="margin-top:8px"><button class="btn sec" id="ssid">Guardar ID y conectar</button></div>`);
+  const enc=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  m.querySelector('#code').value=enc();m.querySelector('#cp').onclick=()=>copy(enc());
+  m.querySelector('#im').onclick=()=>{try{const x=JSON.parse(decodeURIComponent(escape(atob(m.querySelector('#inp').value.trim()))));if(!x.st)throw 0;if(confirm('Se reemplazará el progreso de este dispositivo. ¿Continuar?')){S=Object.assign({st:{},best:0,badges:[]},x);save();m.remove();home();toast('Progreso importado')}}catch(e){toast('Código no válido')}};
+  m.querySelector('#ssid').onclick=()=>{studyId=m.querySelector('#sid').value.trim();localStorage.setItem(LI,studyId);fbInit();toast(FIREBASE_CONFIG.apiKey?'Conectando…':'ID guardado (Firebase sin configurar)')};
+}
+/* ---------- banco ---------- */
+function parseBank(txt){
+  const L=txt.replace(/\*\*/g,'').split('\n').map(s=>s.trim().replace(/^[-•]\s*/,'')).filter(Boolean),T={'Tipo Test':'test','Verdadero / Falso':'vf','Completar hueco':'hueco','Tarjeta de autoevaluación':'tarjeta'};
+  const paren=s=>{const m=s.match(/^(.*?)\s*\(((?:[^()]|\([^()]*\))*)\)\.?\s*$/);return m?[m[1].trim(),m[2].trim()]:[s.trim().replace(/\.$/,''),'']};
+  let niv=2,blo=1,c=null,out=[],m;
+  for(const t of L){
+    if(/^Preguntas básicas/i.test(t)){niv=1;continue}if(/^Preguntas espec/i.test(t)){niv=2;continue}if(/^Preguntas de máxima/i.test(t)){niv=3;continue}
+    if(m=t.match(/^Bloque (\d)/)){blo=+m[1];continue}
+    if(m=t.match(/^(\d+)\.\s*\[([^\]]+)\]\s*(.*)$/)){if(!T[m[2]])continue;c={id:+m[1],nivel:niv,bloque:blo,tipo:T[m[2]],enunciado:m[3],opciones:[],resp:''};out.push(c);continue}
+    if(!c)continue;
+    if(c.tipo=='test'&&(m=t.match(/^([A-D])\)\s*(.*)$/))){c.opciones.push(m[2]);continue}
+    if(m=t.match(/^Respuesta correcta:\s*([A-D])\s*(.*)$/)){c.correcta='ABCD'.indexOf(m[1]);const e=m[2].match(/^\((.*)\)\.?$/);c.explicacion=e?e[1]:'';continue}
+    if(m=t.match(/^Respuesta:\s*(.*)$/)){c.resp=m[1];continue}
+    if(c.resp)c.resp+=' '+t;else c.enunciado+=' '+t;
+  }
+  return out.filter(q=>q.enunciado&&(q.tipo!='test'||q.opciones.length==4&&q.correcta>=0)).map(q=>{
+    if(q.tipo=='vf'){q.correcta=/^verdadero/i.test(q.resp);const p=q.resp.match(/\((.*)\)/);q.explicacion=p?p[1]:''}
+    if(q.tipo=='hueco'){let k=0;q.enunciado=q.enunciado.replace(/_{3,}/g,()=>'[['+(++k)+']]');q.huecos=[];q.aclaraciones=[];q.resp.split(/\s+\/\s+/).forEach(x=>{const[a,b]=paren(x);q.huecos.push(a);if(b)q.aclaraciones.push(b)})}
+    if(q.tipo!='tarjeta')delete q.resp;if(q.tipo!='test')delete q.opciones;return q});
+}
+function bankModal(){
+  const m=modal(`<h2>Cargar / Actualizar banco de preguntas</h2><p class="small">Pega texto con el mismo formato del Word (<i>«N. [Tipo Test] …», opciones A) B) C) D), «Respuesta correcta: B (…)»</i>). Se añadirán a las ${BANCO.length} actuales (sin duplicar enunciados). Se guardan en este navegador.</p>
+  <textarea id="bt" style="min-height:180px"></textarea><div class="row"><button class="btn" id="badd">Añadir preguntas</button><button class="btn sec" id="bclr">Quitar las añadidas</button></div>`);
+  m.querySelector('#badd').onclick=()=>{const nq=parseBank(m.querySelector('#bt').value);let ex=JSON.parse(localStorage.getItem(LB)||'[]');const seen=new Set(BANCO.map(q=>q.enunciado));let mx=Math.max(1000,...BANCO.map(q=>q.id));let add=0;
+    nq.forEach(q=>{if(seen.has(q.enunciado))return;q.id=++mx;ex.push(q);seen.add(q.enunciado);add++});
+    localStorage.setItem(LB,JSON.stringify(ex));loadBank();toast(add+' preguntas añadidas');m.remove();home()};
+  m.querySelector('#bclr').onclick=()=>{if(confirm('¿Quitar las preguntas añadidas?')){localStorage.removeItem(LB);loadBank();m.remove();home()}};
+}
+/* ---------- Firebase ---------- */
+let fdb=null,fbBusy=false;
+function addScript(u){return new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=j;document.head.appendChild(s)})}
+async function fbInit(){
+  if(!FIREBASE_CONFIG.apiKey||!studyId)return;
+  try{
+    if(!window.firebase){await addScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');await addScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js')}
+    if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
+    fdb=firebase.firestore();
+    fdb.collection('estudio').doc(studyId).onSnapshot(d=>{if(!d.exists||fbBusy)return;const r=d.data();if(r&&r.json){const x=JSON.parse(r.json);if((x.ts||0)>(S.ts||0)){S=x;localStorage.setItem(LS,JSON.stringify(S));if(!cur)home();toast('☁ Progreso actualizado desde la nube')}}});
+    fbPush();
+  }catch(e){toast('Error de Firebase: revisa FIREBASE_CONFIG')}
+}
+function fbPush(){if(!fdb||!studyId)return;fbBusy=true;fdb.collection('estudio').doc(studyId).set({json:JSON.stringify(S),ts:S.ts}).catch(()=>{}).finally(()=>setTimeout(()=>fbBusy=false,300))}
+
+/* ---------- init ---------- */
+$('#bHome').onclick=home;$('#bStats').onclick=stats;$('#bSync').onclick=syncModal;$('#bBank').onclick=bankModal;
+$('#bTheme').onclick=()=>{const d=document.documentElement.dataset.t=='dark'?'light':'dark';document.documentElement.dataset.t=d;localStorage.setItem(LT,d)};
+document.documentElement.dataset.t=localStorage.getItem(LT)||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+loadBank();load();home();fbInit();
+</script>
+</body>
+</html>
